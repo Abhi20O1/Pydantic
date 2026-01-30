@@ -1,15 +1,30 @@
-from pydantic import BaseModel, EmailStr, AnyUrl, Field
+from pydantic import BaseModel, EmailStr, AnyUrl, Field, field_validator
 from typing import List, Dict, Optional, Annotated
 
 class Patient(BaseModel):
-    name : Annotated[str, Field(max_length=50, title='Name of patient', description='Give the name of the patient in less than 50 chars', examples=['Abhi','Anki'])] 
-    email : EmailStr # data_validation
+    name : str 
+    email : str
     linkdin : AnyUrl # data_val
-    age : int = Field(gt=0, lt=120)
-    weight: Annotated[float, Field(gt=0, strict=True)]
-    married: Annotated[bool, Field(default=None, description='Is the patient married or not')]
-    allergies: Annotated[Optional[List[str]], Field(default=None, max_lenght=5)]
+    age : int
+    weight: float
+    married: bool
+    allergies: List[str]
     contact_details: Dict[str, str]
+
+    @field_validator('email')
+    @classmethod
+    def email_validator(cls, value):
+        valid_domain = ['hdfc.com', 'icici.com']
+        domain_name = value.split('@')[-1]
+
+        if domain_name not in valid_domain:
+            raise ValueError('Not a value domain')
+        return value
+
+    @field_validator('name')
+    @classmethod
+    def transform_name(cls, value):
+        return value
 
 def insert_patient_data(patient:Patient):
     print(patient.name)
@@ -22,7 +37,7 @@ def insert_patient_data(patient:Patient):
     print(patient.contact_details)
     print('inserted')
 
-patient_info = {'name':'Abhi', 'email':'abc@gmail.com' ,'linkdin':'https\\linkdin.com' ,'age': '30', 'weight': 75.2, 'married':True ,'allergies':['pollen', 'dust'], 'contact_details': {'email':'abc@gmail.com', 'phone':'123456789'}}
+patient_info = {'name':'Abhi', 'email':'abc@hdfc.com' ,'linkdin':'http://linkdin.com' ,'age': '30', 'weight': 75.2, 'married':True ,'allergies':['pollen', 'dust'], 'contact_details': {'phone':'123456789'}}
 
 patient1 = Patient(**patient_info)
 
