@@ -1,9 +1,15 @@
 from pydantic import BaseModel, EmailStr, AnyUrl, Field, field_validator, model_validator, computed_field
 from typing import List, Dict, Optional, Annotated
 
+class Address(BaseModel):
+    city : str
+    state : str
+    pin : int
+
 class Patient(BaseModel):
     name : str 
     email : str
+    address : Address
     linkdin : AnyUrl # data_val
     age : int
     weight: float
@@ -42,6 +48,8 @@ class Patient(BaseModel):
 def insert_patient_data(patient:Patient):
     print(patient.name)
     print(patient.email)
+    print(patient.address)
+    print(patient.address.city)
     print(patient.linkdin)
     print(patient.age)
     print(patient.weight)
@@ -52,7 +60,11 @@ def insert_patient_data(patient:Patient):
     print(patient.contact_details)
     print('inserted')
 
-patient_info = {'name':'Abhi', 'email':'abc@hdfc.com' ,'linkdin':'http://linkdin.com' ,'age': '30', 'weight': 75.2, 'height': 1.72, 'married':True ,'allergies':['pollen', 'dust'], 'contact_details': {'phone':'123456789', 'emergency':'987654321'}}
+address_dict = {'city':'guragaun', 'state':'haryana', 'pin': '122001'}
+
+address1 = Address(**address_dict)
+
+patient_info = {'name':'Abhi', 'email':'abc@hdfc.com' ,'linkdin':'http://linkdin.com' ,'age': '30', 'address':address1, 'weight': 75.2, 'height': 1.72, 'married':True ,'allergies':['pollen', 'dust'], 'contact_details': {'phone':'123456789', 'emergency':'987654321'}}
 
 patient1 = Patient(**patient_info)
 
