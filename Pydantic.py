@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, AnyUrl, Field, field_validator
+from pydantic import BaseModel, EmailStr, AnyUrl, Field, field_validator, model_validator
 from typing import List, Dict, Optional, Annotated
 
 class Patient(BaseModel):
@@ -25,6 +25,12 @@ class Patient(BaseModel):
     @classmethod
     def transform_name(cls, value):
         return value
+    
+    @model_validator(mode='after')
+    def validator_emergency_contact(cls, model):
+        if model.age > 60 and 'emergency' not in  model.contact_details:
+            raise ValueError('Patients older than 60 must have emergency contact')
+        return model
 
 def insert_patient_data(patient:Patient):
     print(patient.name)
@@ -37,7 +43,7 @@ def insert_patient_data(patient:Patient):
     print(patient.contact_details)
     print('inserted')
 
-patient_info = {'name':'Abhi', 'email':'abc@hdfc.com' ,'linkdin':'http://linkdin.com' ,'age': '30', 'weight': 75.2, 'married':True ,'allergies':['pollen', 'dust'], 'contact_details': {'phone':'123456789'}}
+patient_info = {'name':'Abhi', 'email':'abc@hdfc.com' ,'linkdin':'http://linkdin.com' ,'age': '30', 'weight': 75.2, 'married':True ,'allergies':['pollen', 'dust'], 'contact_details': {'phone':'123456789', 'emergency':'987654321'}}
 
 patient1 = Patient(**patient_info)
 
